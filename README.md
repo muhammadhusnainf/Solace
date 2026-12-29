@@ -8,8 +8,6 @@ The original web app was made by [@Muhammad-Ahsan09](https://github.com/Muhammad
 
 Web app: https://social-media-app-d66c.vercel.app/
 
-Backend: https://social-media-app-five-rust.vercel.app
-
 ## What it does
 
 1. Sign up and log in, with a show and hide button on the password field
