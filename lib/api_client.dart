@@ -709,10 +709,13 @@ class ApiClient {
     return out;
   }
 
-  Future<void> sendChatMessage(int friendId, String message) async {
+  Future<void> sendChatMessage(int friendId, int myId, String message) async {
     final res = await _friendCall(
       'sendChatMessage',
-      () => dio.post('/api/chats/$friendId', data: {'message': message}),
+      () => dio.post(
+        '/api/chats/$friendId',
+        data: {'current_user_id': myId, 'message': message},
+      ),
     );
     _check(res, fallback: 'Could not send message');
   }

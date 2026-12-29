@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:media_kit/media_kit.dart';
 import 'auth_provider.dart';
 import 'theme_provider.dart';
 import 'screens/login_screen.dart';
@@ -93,6 +94,7 @@ ThemeData _buildTheme(Color seed, Brightness brightness, DarkShade shade) {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  MediaKit.ensureInitialized();
   final mode = await ThemeNotifier.loadSaved();
   final accent = await AccentNotifier.loadSaved();
   final shade = await DarkShadeNotifier.loadSaved();

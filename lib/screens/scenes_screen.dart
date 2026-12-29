@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:video_player/video_player.dart';
+import '../mk_video.dart';
 import '../models.dart';
 import '../scenes_provider.dart';
 import '../widgets/create_scene_dialog.dart';
@@ -130,7 +130,7 @@ class _SceneItem extends ConsumerStatefulWidget {
 
 class _SceneItemState extends ConsumerState<_SceneItem>
     with WidgetsBindingObserver {
-  VideoPlayerController? _controller;
+  MkController? _controller;
   bool _failed = false;
   bool _heart = false;
   Timer? _heartTimer;
@@ -171,20 +171,18 @@ class _SceneItemState extends ConsumerState<_SceneItem>
   Future<void> _start() async {
     final token = ++_token;
     _failed = false;
-    final c = VideoPlayerController.networkUrl(
-      Uri.parse(widget.scene.videoUrl),
-    );
+    final c = MkController(widget.scene.videoUrl);
     try {
       await c.initialize();
       await c.setLooping(true);
       await c.setVolume(ref.read(sceneMuteProvider) ? 0 : 1);
     } catch (_) {
-      await c.dispose();
+      c.dispose();
       if (mounted && token == _token) setState(() => _failed = true);
       return;
     }
     if (!mounted || token != _token) {
-      await c.dispose();
+      c.dispose();
       return;
     }
     setState(() => _controller = c);
@@ -253,7 +251,7 @@ class _SceneItemState extends ConsumerState<_SceneItem>
           Center(
             child: AspectRatio(
               aspectRatio: c.value.aspectRatio > 0 ? c.value.aspectRatio : 9 / 16,
-              child: VideoPlayer(c),
+              child: MkVideoView(c),
             ),
           )
         else
@@ -307,7 +305,7 @@ class _SceneItemState extends ConsumerState<_SceneItem>
         if (c != null)
           IgnorePointer(
             child: Center(
-              child: ValueListenableBuilder<VideoPlayerValue>(
+              child: ValueListenableBuilder<MkValue>(
                 valueListenable: c,
                 builder: (context, value, _) => value.isPlaying
                     ? const SizedBox.shrink()
@@ -405,15 +403,12 @@ class _SceneItemState extends ConsumerState<_SceneItem>
             left: 0,
             right: 0,
             bottom: 0,
-            child: VideoProgressIndicator(
+            child: MkProgressBar(
               c,
-              allowScrubbing: true,
               padding: const EdgeInsets.only(top: 8),
-              colors: const VideoProgressColors(
-                playedColor: Colors.white,
-                bufferedColor: Colors.white24,
-                backgroundColor: Colors.white12,
-              ),
+              playedColor: Colors.white,
+              bufferedColor: Colors.white24,
+              backgroundColor: Colors.white12,
             ),
           ),
       ],

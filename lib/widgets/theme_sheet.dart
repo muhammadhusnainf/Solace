@@ -22,6 +22,7 @@ class _ThemeSheet extends ConsumerWidget {
     final shade = ref.watch(darkShadeProvider);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final showAccent = !dark || shade.surface == null;
+    final followSystem = ref.watch(themeProvider) == ThemeMode.system;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -30,6 +31,18 @@ class _ThemeSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Match phone setting'),
+              subtitle:
+                  const Text('Switch between light and dark automatically'),
+              value: followSystem,
+              onChanged: (value) {
+                Sounds.tap();
+                ref.read(themeProvider.notifier).setFollowSystem(value);
+              },
+            ),
+            const SizedBox(height: 12),
             Text('Theme color', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 16),
             _Group(
@@ -75,7 +88,8 @@ class _ThemeSheet extends ConsumerWidget {
   void _pickShade(WidgetRef ref, DarkShade s, bool light) {
     Sounds.tap();
     ref.read(darkShadeProvider.notifier).set(s);
-    if (light) ref.read(themeProvider.notifier).setDark(true);
+    final followsPhone = ref.read(themeProvider) == ThemeMode.system;
+    if (light && !followsPhone) ref.read(themeProvider.notifier).setDark(true);
   }
 }
 

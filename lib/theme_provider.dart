@@ -210,11 +210,23 @@ class ThemeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() => _initial;
 
-  Future<void> setDark(bool dark) async {
-    state = dark ? ThemeMode.dark : ThemeMode.light;
+  bool get followsSystem => state == ThemeMode.system;
+
+  Future<void> setDark(bool dark) =>
+      _set(dark ? ThemeMode.dark : ThemeMode.light);
+
+  Future<void> setFollowSystem(bool follow) {
+    if (follow) return _set(ThemeMode.system);
+    final phoneIsDark =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+            Brightness.dark;
+    return _set(phoneIsDark ? ThemeMode.dark : ThemeMode.light);
+  }
+
+  Future<void> _set(ThemeMode mode) async {
+    state = mode;
     try {
-      await const FlutterSecureStorage()
-          .write(key: _key, value: dark ? 'dark' : 'light');
+      await const FlutterSecureStorage().write(key: _key, value: mode.name);
     } catch (_) {}
   }
 }

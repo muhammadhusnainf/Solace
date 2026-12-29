@@ -146,11 +146,11 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
         final width = MediaQuery.of(context).size.width;
         return [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+            padding: const EdgeInsets.fromLTRB(2, 0, 2, 16),
             sliver: SliverMasonryGrid.count(
               crossAxisCount: width >= 640 ? 3 : 2,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
+              mainAxisSpacing: 6,
+              crossAxisSpacing: 2,
               childCount: list.length,
               itemBuilder: (context, i) =>
                   PostWallTile(post: list[i], author: author),
@@ -383,7 +383,9 @@ class _ScenePreview extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            Expanded(child: Center(child: UrlVideo(url: scene.videoUrl))),
+            Expanded(
+                child: Center(
+                    child: UrlVideo(url: scene.videoUrl, autoplay: true))),
             if (scene.caption.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),

@@ -8,6 +8,7 @@ import '../profile_provider.dart';
 import '../screens/profile_screen.dart';
 import 'comment_sheet.dart';
 import 'highlight_text.dart';
+import 'image_viewer.dart';
 import 'post_detail_screen.dart';
 import 'post_media.dart';
 import '../cached_image.dart';
@@ -102,6 +103,9 @@ class PostCard extends ConsumerWidget {
               ? PostMedia(post: post)
               : GestureDetector(
                   behavior: HitTestBehavior.opaque,
+                  onTap: interactive
+                      ? null
+                      : () => openImageViewer(context, post.imageUrl!),
                   onDoubleTap: () {
                     if (user != null && !isLiked) toggleLike();
                   },

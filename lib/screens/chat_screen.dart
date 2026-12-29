@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api_client.dart';
 import '../auth_provider.dart';
+import '../chat_socket.dart';
 import '../models.dart';
 import '../sounds.dart';
 import 'profile_screen.dart';
@@ -35,6 +36,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   final _controller = TextEditingController();
   Timer? _poll;
+  ChatSocket? _socket;
 
   List<ChatMessage> _server = [];
   final List<_LocalMessage> _local = [];
@@ -48,11 +50,30 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.initState();
     _fetch();
     _poll = Timer.periodic(_pollEvery, (_) => _fetch());
+    final me = ref.read(authProvider).user?.id;
+    if (me != null) {
+      _socket = ChatSocket(
+        myId: me,
+        friendId: widget.friend.id,
+        onMessage: _onLive,
+      )..connect();
+    }
+  }
+
+  Future<void> _onLive(ChatMessage message) async {
+    final before = _theirCount ?? 0;
+    for (final ms in const [0, 400, 800, 1500, 3000]) {
+      if (ms > 0) await Future.delayed(Duration(milliseconds: ms));
+      if (!mounted) return;
+      await _fetch();
+      if ((_theirCount ?? 0) > before) return;
+    }
   }
 
   @override
   void dispose() {
     _poll?.cancel();
+    _socket?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -99,7 +120,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _send() async {
     final text = _controller.text.trim();
-    if (text.isEmpty) return;
+    final me = ref.read(authProvider).user?.id;
+    if (text.isEmpty || me == null) return;
     _controller.clear();
     final local = _LocalMessage(text);
     Sounds.tap();
@@ -107,9 +129,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await api.sendChatMessage(widget.friend.id, text);
+      await api.sendChatMessage(widget.friend.id, me, text);
       if (!mounted) return;
       setState(() => local.sent = true);
+      _socket?.send(text);
       _fetch();
     } catch (e) {
       if (!mounted) return;
